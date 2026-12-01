@@ -34,9 +34,14 @@ const EVIDENCE_COEFFICIENT: Record<EvidenceType, number> = {
   common: 0,
 };
 
+/**
+ * 기후 원점수(0 약함 · 1 조건부/보통 · 2 강함)를 대칭 가점으로 옮깁니다: 약함 -2 · 보통 0 · 강함 +2.
+ * 0~1로 옮기면 약함 0 · 보통 0.5 · 강함 1이 되고, 근거계수가 작을수록 0.5(모름) 쪽으로 당겨집니다.
+ * (2026-12 변경: 보통을 +1에서 0으로. 전후 비교는 scripts/compare-climate-gain.ts)
+ */
 function climateBaseGain(score: number): number {
   if (score >= 2) return 2;
-  if (score === 1) return 1;
+  if (score === 1) return 0;
   return -2;
 }
 
