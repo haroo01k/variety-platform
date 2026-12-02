@@ -16,6 +16,9 @@ import { ROUTES } from '../../lib/routes';
 import { DEMAND_NEAR_TIE, displayRanks, reorderNearTiesByDemand } from '../../lib/demandScoring';
 import { DemandOrderSwitch } from '../../components/farmer/DemandOrderSwitch';
 import type { FarmerAnswers, FarmerResult } from '../../types/farmer';
+import type { HazardKey } from '../../types/variety';
+
+const CROP_NOTICE_ICON: Record<HazardKey, string> = { heat: '☀️', drought: '🌵', wet: '💧' };
 
 interface LocationState {
   cropId: string;
@@ -117,6 +120,16 @@ export function FarmerResultPage() {
         </h1>
         <p className="mt-2 text-sm text-slate-500">추천 품종 TOP 3</p>
       </header>
+
+      {(result.cropNotices ?? []).map(({ hazard, text }) => (
+        <p
+          key={hazard}
+          className="mx-auto flex w-full max-w-[520px] items-start gap-2 rounded-2xl bg-brand-green-light px-4 py-3 text-sm text-brand-green-dark"
+        >
+          <span aria-hidden="true">{CROP_NOTICE_ICON[hazard]}</span>
+          <span>{text}</span>
+        </p>
+      ))}
 
       {(hasTie || result.isCloseCall) && (
         <p className="mx-auto w-full max-w-[520px] rounded-2xl bg-brand-yellow/20 px-4 py-3 text-sm text-brand-orange">

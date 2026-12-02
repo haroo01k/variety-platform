@@ -91,4 +91,6 @@ export interface FarmerResult {
   isCloseCall: boolean;
   /** 명시적 조건 충돌로 제외된 품종명 목록(예: 겨울 최저기온) */
   excluded: { variety: VarietyRecord; reason: string }[];
+  /** 후보 품종 전체에 해당하는 안내(예: 고른 위험에 모든 후보가 약함). 품종별 주의 대신 결과 화면에 한 번만 보여줍니다. */
+  cropNotices: { hazard: HazardKey; text: string }[];
 }
