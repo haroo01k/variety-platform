@@ -28,6 +28,19 @@ const HAZARD_LABEL: Record<HazardKey, string> = {
   wet: '습해',
 };
 
+/** 고른 위험에 후보 품종이 모두 약할 때 결과 화면에 한 번 보여줄 안내 */
+const CROP_WIDE_WEAK_NOTICE: Record<HazardKey, string> = {
+  heat: '이 작물의 후보 품종은 모두 고온에 약해요. 차광·관수 같은 고온기 관리가 중요해요.',
+  drought: '이 작물의 후보 품종은 모두 가뭄에 약해요. 관수 준비가 중요해요.',
+  wet: '이 작물의 후보 품종은 모두 습해에 약해요. 배수 관리가 중요해요.',
+};
+
+/** 품종 고유 근거(직접·간접)로 해당 위험에 약하다고 확인된 경우 */
+function isKnownWeak(variety: VarietyRecord, hazard: HazardKey): boolean {
+  const info = variety.hazards[hazard];
+  return info.evidenceType !== 'common' && info.score === 0;
+}
+
 const EVIDENCE_COEFFICIENT: Record<EvidenceType, number> = {
   direct: 1,
   indirect: 0.5,
@@ -239,10 +252,21 @@ function buildReasons(variety: VarietyRecord, answers: FarmerAnswers, breakdown:
   return candidates.slice(0, 2).map((c) => c.text);
 }
 
-function buildCautions(variety: VarietyRecord, answers: FarmerAnswers): string[] {
+function buildCautions(
+  variety: VarietyRecord,
+  answers: FarmerAnswers,
+  cropWideWeak: ReadonlySet<HazardKey> = new Set(),
+): string[] {
   const cautions: string[] = [];
   answers.climateRisks.forEach((hazard) => {
     const info = variety.hazards[hazard];
+    // 고른 위험에 약하다는 품종 고유 근거(직접·간접)가 있으면 순위와 관계없이 먼저 알립니다.
+    // 후보 전체가 약하면 결과 화면 안내(cropNotices)로 한 번만 알리고 품종마다 반복하지 않습니다.
+    if (isKnownWeak(variety, hazard) && !cropWideWeak.has(hazard)) {
+      cautions.push(
+        `선택하신 ${HAZARD_LABEL[hazard]}에 약하다는 ${info.evidenceType === 'direct' ? '품종 자료' : '간접 근거'}가 있어요. 참고: ${info.reasonText}`,
+      );
+    }
     if (info.evidenceType === 'common') {
       cautions.push(
         `${HAZARD_LABEL[hazard]} 근거는 작물공통 자료라 순위에는 반영하지 않았어요. 참고: ${info.reasonText}`,
@@ -344,7 +368,11 @@ function weightedTotal(scores: Record<ExpertItem, number | null>, weights: CropW
   return weightSum > 0 ? (sum / weightSum) * 10 : 0;
 }
 
-export function scoreFarmerVariety(variety: VarietyRecord, answers: FarmerAnswers): FarmerRecommendation {
+export function scoreFarmerVariety(
+  variety: VarietyRecord,
+  answers: FarmerAnswers,
+  cropWideWeak: ReadonlySet<HazardKey> = new Set(),
+): FarmerRecommendation {
   const region = scoreRegion(variety, answers);
   const breakdown: FarmerScoreBreakdown = {
     region: region.score,
@@ -376,7 +404,7 @@ export function scoreFarmerVariety(variety: VarietyRecord, answers: FarmerAnswer
     totalScore,
     breakdown,
     reasons: buildReasons(variety, answers, breakdown),
-    cautions: buildCautions(variety, answers),
+    cautions: buildCautions(variety, answers, cropWideWeak),
     directEvidenceCount,
     regionDirectMatch: region.direct,
   };
@@ -408,9 +436,14 @@ export function getFarmerRecommendation(answers: FarmerAnswers): FarmerResult {
     }
   });
 
-  const ranked = scoreable.map((v) => scoreFarmerVariety(v, answers)).sort(compareRecommendations);
+  const cropWideWeak = new Set(
+    answers.climateRisks.filter((h) => scoreable.length > 0 && scoreable.every((v) => isKnownWeak(v, h))),
+  );
+  const cropNotices = [...cropWideWeak].map((hazard) => ({ hazard, text: CROP_WIDE_WEAK_NOTICE[hazard] }));
+
+  const ranked = scoreable.map((v) => scoreFarmerVariety(v, answers, cropWideWeak)).sort(compareRecommendations);
   const top3 = ranked.slice(0, 3);
   const isCloseCall = top3.length >= 2 && top3[0].totalScore - top3[1].totalScore <= 0.5;
 
-  return { ranked, top3, isCloseCall, excluded };
+  return { ranked, top3, isCloseCall, excluded, cropNotices };
 }
