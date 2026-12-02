@@ -243,6 +243,12 @@ function buildCautions(variety: VarietyRecord, answers: FarmerAnswers): string[]
   const cautions: string[] = [];
   answers.climateRisks.forEach((hazard) => {
     const info = variety.hazards[hazard];
+    // 고른 위험에 약하다는 품종 고유 근거(직접·간접)가 있으면 순위와 관계없이 먼저 알립니다.
+    if (info.evidenceType !== 'common' && info.score === 0) {
+      cautions.push(
+        `선택하신 ${HAZARD_LABEL[hazard]}에 약하다는 ${info.evidenceType === 'direct' ? '품종 자료' : '간접 근거'}가 있어요. 참고: ${info.reasonText}`,
+      );
+    }
     if (info.evidenceType === 'common') {
       cautions.push(
         `${HAZARD_LABEL[hazard]} 근거는 작물공통 자료라 순위에는 반영하지 않았어요. 참고: ${info.reasonText}`,
