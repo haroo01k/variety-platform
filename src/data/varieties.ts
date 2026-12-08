@@ -379,7 +379,7 @@ export const VARIETIES: VarietyRecord[] = [
     tasteSummary: '망고처럼 달콤하고 신맛이 적은 노란 속살 천도',
     tasteTags: ['달콤', '저산미'],
     textureTags: ['부드러움', '과즙'],
-    recipes: ['껍질째 썰어 올리는 요거트볼·그래놀라 토핑', '옐로드림 냉동 스무디'],
+    recipes: ['썰어 올리는 요거트볼·그래놀라 토핑', '옐로드림 냉동 스무디'],
     activityTags: ['생과', '껍질째'],
     noveltyTags: ['이색색상'],
     characterColorName: '망고옐로',
