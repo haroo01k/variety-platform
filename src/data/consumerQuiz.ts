@@ -120,7 +120,8 @@ export const CROP_QUESTIONS: Record<ConsumerCropId, QuizQuestion[]> = {
       id: 'PEA-Q3',
       text: '복숭아를 어떻게 드시고 싶으신가요?',
       options: [
-        { id: 'skin', icon: '🫧', text: '껍질째 간편하게', varieties: ['PEA-01'], type: 'explorer', keyword: '#껍질째간편', reason: '껍질째 간편하게 먹을 수 있어요.' },
+        // 복숭아 알레르기로 껍질째 못 먹는 사람도 고를 수 있게, 껍질 섭취 여부가 아닌 활용법(요거트·스무디)으로 묻습니다.
+        { id: 'topping', icon: '🥣', text: '요거트·스무디에 넣어서', varieties: ['PEA-01'], type: 'explorer', keyword: '#토핑스무디', reason: '요거트 토핑이나 스무디로 즐기기 좋아요.' },
         { id: 'big', icon: '🫙', text: '큼직하게 잘라 나누거나 잼·조림으로', varieties: ['PEA-05'], type: 'cook', keyword: '#큼직한한알', reason: '열매가 큼직하고 손질이 편해요.' },
         { id: 'dessert', icon: '🍨', text: '한입 디저트로 그대로', varieties: ['PEA-02', 'PEA-04'], type: 'homey', keyword: '#디저트한입', reason: '생과 그대로 디저트로 즐기기 좋아요.' },
         { id: 'grill', icon: '🔥', text: '구워 먹거나 샐러드로', varieties: ['PEA-03'], type: 'cook', keyword: '#요리활용왕', reason: '썰어도 모양이 유지돼 굽거나 샐러드로 좋아요.' },
