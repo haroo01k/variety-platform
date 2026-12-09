@@ -3,8 +3,6 @@ import { useState } from 'react';
 interface TeamMember {
   name: string;
   email: string;
-  department: string;
-  studentId: string;
 }
 
 const TEAM_NAME = 'Team 깻잎삼김';
@@ -13,26 +11,18 @@ const TEAM_MEMBERS: TeamMember[] = [
   {
     name: '김민주',
     email: 'luka70740@gmail.com',
-    department: '식물자원응용과학전공',
-    studentId: '202110324',
   },
   {
     name: '껫분르닛까몬',
     email: 'hueesim@gmail.com',
-    department: '식물자원응용과학전공',
-    studentId: '202310160',
   },
   {
     name: '김소윤',
     email: 'soyun037@naver.com',
-    department: '식물자원응용과학전공',
-    studentId: '202311688',
   },
   {
     name: '김태연',
     email: 'tykim3434@kangwon.ac.kr',
-    department: '식물자원응용과학전공',
-    studentId: '202312878',
   },
 ];
 
@@ -137,12 +127,10 @@ export function AboutPage() {
               */}
               <ul className="about-team-item mt-10 grid grid-cols-1 gap-y-10 md:grid-cols-2 md:gap-x-16 md:gap-y-12">
                 {TEAM_MEMBERS.map((member) => (
-                  <li key={member.studentId} className="min-w-0">
+                  <li key={member.email} className="min-w-0">
                     <h3 className="fs-20 leading-[1.4] font-bold text-slate-900">{member.name}</h3>
                     <dl className="mt-3 space-y-2.5">
                       <MemberField label="E-mail" value={member.email} breakAll />
-                      <MemberField label="Department" value={member.department} />
-                      <MemberField label="Student ID" value={member.studentId} />
                     </dl>
                   </li>
                 ))}
